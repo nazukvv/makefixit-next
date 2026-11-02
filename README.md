@@ -1,36 +1,135 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MakeFixIt — makefixit.cz
 
-## Getting Started
+Сайт-визитка IT-мастера в Праге: три языка, заявки с фото, модерируемые отзывы, админ-панель.
 
-First, run the development server:
+**Стек:** Next.js 16 (App Router) · TypeScript · Tailwind 4 + shadcn/ui · PostgreSQL + Prisma 7 · Auth.js v5 · next-intl · Resend · Cloudflare Turnstile.
+
+---
+
+## Быстрый старт
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run db:local     # локальный Postgres без Docker, оставить в отдельном терминале
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Скопировать порты из вывода `db:local` в `.env` (`DATABASE_URL`, `SHADOW_DATABASE_URL`), затем:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run db:migrate
+npm run db:seed
+npm run admin:create -- you@example.com "длинный-пароль"
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Сайт — http://localhost:3000/ru, админка — http://localhost:3000/admin.
 
-## Learn More
+`npm run db:local` поднимает Postgres-совместимый сервер силами Prisma. Docker не нужен.
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Переменные окружения
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Переменная | Обязательна | Зачем |
+|---|---|---|
+| `DATABASE_URL` | да | Подключение к Postgres |
+| `SHADOW_DATABASE_URL` | только для `db:migrate` | Prisma сверяет миграции на временной базе |
+| `AUTH_SECRET` | да | Подпись cookie-сессий. Сгенерировать: `npx auth secret` |
+| `NEXT_PUBLIC_SITE_URL` | да | Абсолютные ссылки в sitemap, canonical, письмах |
+| `RESEND_API_KEY` | нет | Без неё письма не уходят, а пишутся в лог. Заявка всё равно сохраняется |
+| `NOTIFY_EMAIL` | нет | Куда слать уведомления, по умолчанию nazukvv@gmail.com |
+| `MAIL_FROM` | нет | Отправитель. Для своего домена — подтвердить его в Resend |
+| `TURNSTILE_SITE_KEY` / `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | нет | Пока пусто — виджет не показывается, проверка пропускается |
+| `TURNSTILE_SECRET_KEY` | нет | Серверная проверка токена |
+| `UPLOAD_DIR` | да на проде | Куда класть фото. На Render — точка монтирования диска |
 
-## Deploy on Vercel
+`.env` в git не попадает. Секреты задаются только в панели Render.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Деплой на Render
+
+1. **Web Service** из GitHub-репозитория.
+   - Runtime: **Node**
+   - Build Command: `npm ci && npm run db:deploy && npm run build`
+   - Start Command: `npm run start`
+
+   `db:deploy` (`prisma migrate deploy`) применяет миграции до сборки — на чистой базе поднимет схему с нуля.
+
+2. **PostgreSQL** — создать инстанс, скопировать *Internal Database URL* в `DATABASE_URL` веб-сервиса.
+
+3. **Persistent Disk** — примонтировать, например, в `/var/data/uploads`, и задать `UPLOAD_DIR=/var/data/uploads`.
+
+4. **Переменные окружения** — по таблице выше. `AUTH_SECRET` сгенерировать, `NEXT_PUBLIC_SITE_URL=https://makefixit.cz`.
+
+5. **Создать администратора** — один раз, через Render Shell:
+   ```bash
+   npm run admin:create -- you@example.com "длинный-пароль"
+   ```
+   Пароль в базе хранится только как bcrypt-хэш. Повторный запуск с тем же email меняет пароль.
+
+6. **Автодеплой** при пуше в `main` — включён по умолчанию.
+
+### Ограничения Render, которые стоит знать заранее
+
+Проверить по своему тарифу, прежде чем закладываться:
+
+- **Persistent Disk доступен только на платных инстансах.** На бесплатном его нет, и диск нельзя примонтировать. Кроме того, сервис с диском не масштабируется больше чем на один инстанс, а деплой перестаёт быть zero-downtime — при обновлении будет короткий простой.
+- **Бесплатный Postgres на Render живёт ограниченное время** и затем удаляется. Для боевого сайта нужен платный инстанс.
+- **Бесплатный веб-сервис засыпает** при отсутствии трафика, и первый запрос после простоя занимает секунды. Для сайта, который живёт с локального поиска, это заметно бьёт по конверсии.
+
+**Если платный тариф пока не вариант**, самая близкая замена — хранить файлы в S3-совместимом хранилище вместо диска: Cloudflare R2 (бесплатный лимит щедрый) или любой S3. Код к этому готов: весь ввод-вывод файлов заперт в `src/lib/storage.ts` за двумя методами (`put`, `read`). Нужно дописать туда `r2Driver` и поменять одну строку выбора драйвера — бизнес-логика, формы и админка не меняются вообще.
+
+---
+
+## Что где лежит
+
+```
+prisma/schema.prisma        модели: Service, Review, Lead, AdminUser, RateLimit, ContentBlock
+prisma/seed.ts              стартовый прайс (14 услуг) и текстовые блоки
+scripts/create-admin.ts     создание/смена пароля администратора
+messages/{ru,cs,en}.json    ВЕСЬ интерфейсный текст
+src/i18n/                   маршрутизация локалей next-intl
+src/proxy.ts                бывший middleware — в Next 16 он называется так
+src/lib/
+  prisma.ts                 клиент БД (driver adapter, без Rust-движка)
+  storage.ts                файлы: единственное место, знающее про диск
+  mail.ts                   письма через Resend
+  antispam.ts               honeypot, Turnstile, rate limit, эвристики
+  validation.ts             схемы Zod
+src/app/[locale]/           публичные страницы
+src/app/admin/              закрытая часть
+src/app/actions.ts          серверные экшены форм
+```
+
+### Правки контента
+
+- Тексты интерфейса — `messages/*.json`.
+- Услуги и цены — админка `/admin/services`, изменения видны на сайте сразу.
+- Блоки «о мастере» и шаги работы — таблица `ContentBlock`; если записи нет, берётся текст из словаря.
+
+---
+
+## Как устроена защита от спама
+
+Пять слоёв, каждый работает независимо:
+
+1. **Honeypot** — скрытое поле `company_website`. Заполнено — запрос тихо отбрасывается, боту возвращается «успех», чтобы он не подбирал обход.
+2. **Turnstile** — серверная проверка токена. Пока ключи не заданы, слой отключён.
+3. **Rate limit** — не больше 3 отправок с одного IP за 10 минут, счётчик в таблице `RateLimit`.
+4. **Эвристики** — два и более ссылок в тексте или сплошной капс ставят отзыву флаг `flagged`. Это пометка для модератора, а не блокировка: ложное срабатывание не должно стоить настоящему клиенту отзыва.
+5. **Ручная модерация** — главный барьер. Отзыв создаётся со статусом `PENDING` и на сайте не виден, пока его не одобрят в `/admin/reviews`.
+
+---
+
+## Полезные команды
+
+```bash
+npm run dev            # разработка
+npm run build          # прод-сборка (prisma generate + next build)
+npm run db:migrate     # новая миграция из изменений схемы
+npm run db:deploy      # применить миграции (прод)
+npm run db:seed        # стартовые данные, идемпотентно
+npm run db:studio      # визуальный просмотр БД
+npm run admin:create   # создать админа или сменить пароль
+```

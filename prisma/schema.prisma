@@ -1,0 +1,149 @@
+// ============================================================
+//  Схема БД — PostgreSQL
+//  Prisma 7: подключение задаётся в prisma7.config.ts (DATABASE_URL),
+//  клиент генерируется в src/generated/prisma
+// ============================================================
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Услуга прайса. Правится владельцем через /admin/services.
+model Service {
+  id          String   @id @default(cuid())
+  category    ServiceCategory
+  titleRu     String
+  titleCs     String
+  titleEn     String
+  descRu      String?
+  descCs      String?
+  descEn      String?
+  /// Цена в кронах, целое число
+  price       Int
+  /// true → показывать «от 400 Kč», false → точная цена
+  priceIsFrom Boolean  @default(true)
+  /// Единица: null | "hour" — влияет только на подпись «/час»
+  unit        String?
+  sortOrder   Int      @default(0)
+  isVisible   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  leads       Lead[]
+  reviews     Review[]
+
+  @@index([category, sortOrder])
+}
+
+enum ServiceCategory {
+  PC
+  NETWORK
+  WEB
+}
+
+/// Отзыв посетителя. На сайт попадает только после ручного одобрения.
+model Review {
+  id         String       @id @default(cuid())
+  name       String
+  /// 1..5
+  rating     Int
+  text       String
+  serviceId  String?
+  service    Service?     @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  photoUrls  String[]     @default([])
+  /// Язык, на котором оставлен отзыв. Не переводим, показываем как есть.
+  locale     String
+  status     ReviewStatus @default(PENDING)
+  /// Пометка автофильтра: похоже на спам, но решает всё равно человек
+  flagged    Boolean      @default(false)
+  createdAt  DateTime     @default(now())
+
+  @@index([status, createdAt])
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// Заявка с сайта.
+model Lead {
+  id          String     @id @default(cuid())
+  name        String
+  /// Телефон, Telegram или WhatsApp — что оставил посетитель
+  contact     String
+  serviceId   String?
+  service     Service?   @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  message     String
+  photoUrls   String[]   @default([])
+  locale      String     @default("ru")
+  status      LeadStatus @default(NEW)
+  /// Внутренняя заметка владельца, посетителю не видна
+  note        String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([status, createdAt])
+}
+
+enum LeadStatus {
+  NEW
+  IN_PROGRESS
+  DONE
+}
+
+/// Единственный администратор. Заводится скриптом npm run admin:create.
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+/// Счётчик обращений с одного IP. Отдельный Redis при таком трафике не нужен.
+model RateLimit {
+  key         String   @id
+  count       Int      @default(0)
+  windowStart DateTime @default(now())
+
+  @@index([windowStart])
+}
+
+/// Редактируемые текстовые блоки (о мастере, шаги работы и т.п.).
+/// Ключ совпадает с ключом в словарях next-intl: если записи нет,
+/// страница берёт текст из JSON-словаря.
+model ContentBlock {
+  key       String   @id
+  valueRu   String
+  valueCs   String
+  valueEn   String
+  updatedAt DateTime @updatedAt
+}
+
+/// Работа в портфолио. Заполняется владельцем через /admin/portfolio.
+model PortfolioItem {
+  id        String          @id @default(cuid())
+  /// Тот же enum, что у услуг — фильтр и бейдж по типу работы
+  category  ServiceCategory
+  titleRu   String
+  titleCs   String
+  titleEn   String
+  descRu    String
+  descCs    String
+  descEn    String
+  photoUrls String[]        @default([])
+  /// Ссылка на готовый сайт — имеет смысл в основном для категории WEB
+  liveUrl   String?
+  sortOrder Int             @default(0)
+  isVisible Boolean         @default(true)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@index([category, sortOrder])
+}

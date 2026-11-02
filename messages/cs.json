@@ -1,0 +1,210 @@
+{
+  "meta": {
+    "home": {
+      "title": "Opravy počítačů, Wi-Fi a sítě v Praze — MakeFixIt",
+      "description": "Soukromý IT technik v Praze: opravy a stavba počítačů, nastavení Wi-Fi a lokálních sítí, weby a CRM. Odhad podle fotky nebo popisu zdarma."
+    },
+    "services": {
+      "title": "Služby a ceník — MakeFixIt, Praha",
+      "description": "Ceník oprav počítačů, nastavení sítí a vývoje webu v Praze. Všechny částky jsou orientační, konečnou si odsouhlasíme před prací."
+    },
+    "reviews": {
+      "title": "Recenze klientů — MakeFixIt, Praha",
+      "description": "Co říkají klienti o opravách počítačů, nastavení sítí a vývoji. Recenze se zveřejňují po kontrole."
+    },
+    "about": {
+      "title": "Jak pracuji — MakeFixIt, Praha",
+      "description": "Diagnostika místo hádání, cena předem, záruka na výsledek. Čtyři kroky od poptávky po kontrolu."
+    },
+    "contacts": {
+      "title": "Kontakt — MakeFixIt, Praha",
+      "description": "Telegram, WhatsApp, telefon a e-mail. Popište zakázku a odhadnu ji zdarma."
+    },
+    "privacy": {
+      "title": "Zásady ochrany osobních údajů — MakeFixIt",
+      "description": "Jak se nakládá s osobními údaji odeslanými přes formuláře na webu."
+    },
+    "portfolio": {
+      "title": "Reference a ukázky práce — MakeFixIt, Praha",
+      "description": "Ukázky hotových zakázek: stavba a opravy počítačů, rozvody sítí, weby a CRM. Fotky, popis a odkazy na hotové weby."
+    }
+  },
+  "nav": {
+    "home": "Úvod",
+    "services": "Služby",
+    "reviews": "Recenze",
+    "about": "Jak pracuji",
+    "contacts": "Kontakt",
+    "cta": "Poptat práci",
+    "menu": "Menu",
+    "brand": "MakeFixIt",
+    "brandSub": "IT technik · Praha",
+    "portfolio": "Reference",
+    "theme": {
+      "label": "Motiv vzhledu",
+      "light": "Světlý",
+      "dark": "Tmavý",
+      "system": "Podle systému"
+    }
+  },
+  "home": {
+    "kicker": "Praha · přijedu domů i do kanceláře",
+    "h1": "Najdu skutečnou příčinu, místo abych hádal",
+    "lead": "Opravy a stavba počítačů, nastavení Wi-Fi a lokálních sítí, weby a CRM. Napište, co se stalo — odhad podle popisu nebo fotky je zdarma.",
+    "ctaPrimary": "Poptat práci",
+    "ctaSecondary": "Zobrazit ceník",
+    "trust": {
+      "diagnosis": "Nejdřív diagnostika",
+      "diagnosisText": "Řeknu, co je špatně, ještě než se něco začne měnit",
+      "price": "Cena předem",
+      "priceText": "Částku si odsouhlasíme před prací a během ní neroste",
+      "warranty": "Záruka na práci",
+      "warrantyText": "Pokud po opravě něco nesedí, přijedu znovu"
+    },
+    "servicesTitle": "S čím pomůžu",
+    "servicesLead": "Tři oblasti. Kompletní ceník má vlastní stránku.",
+    "servicesAll": "Všechny služby a ceny",
+    "reviewsTitle": "Recenze klientů",
+    "reviewsAll": "Všechny recenze",
+    "reviewsEmpty": "Tady se objeví recenze klientů.",
+    "leadTitle": "Popište zakázku",
+    "leadLead": "Odpovím a řeknu cenové rozpětí. Nezavazuje vás to k ničemu.",
+    "portfolioTitle": "Poslední zakázky",
+    "portfolioAll": "Všechny reference"
+  },
+  "services": {
+    "h1": "Služby a ceník",
+    "lead": "Všechny částky jsou orientační minimum. Výsledek závisí na rozsahu a složitosti a odsouhlasíme si ho před začátkem práce.",
+    "empty": "Ceník zatím není vyplněný.",
+    "from": "od",
+    "perHour": "/hod",
+    "currency": "Kč",
+    "ctaTitle": "Nenašli jste svou zakázku?",
+    "ctaLead": "Popište ji vlastními slovy — nejspíš ji vezmu taky."
+  },
+  "categories": {
+    "PC": "Počítače",
+    "NETWORK": "Sítě a internet",
+    "WEB": "Vývoj webu a CRM"
+  },
+  "about": {
+    "h1": "Jak práce probíhá",
+    "lead": "Čtyři kroky od první zprávy po kontrolu výsledku.",
+    "steps": {
+      "s1": "Ozvete se",
+      "s1text": "Popište problém vlastními slovy a přiložte fotku, pokud ji máte. To úplně stačí.",
+      "s2": "Odhad zdarma",
+      "s2text": "Řeknu pravděpodobnou příčinu, cenu i termín. Před prací, ne po ní.",
+      "s3": "Práce",
+      "s3text": "Přijedu za vámi, nebo to vyřeším na dálku. Domluvíme se na čase, který vám vyhovuje — klidně večer nebo o víkendu.",
+      "s4": "Kontrola a záruka",
+      "s4text": "Výsledek si spolu vyzkoušíme a ukážu vám, co se změnilo. Na práci dávám záruku."
+    },
+    "whoTitle": "Kdo jsem",
+    "whoText": "Jmenuji se Nazarii a jsem soukromý IT technik v Praze. Mám bakaláře v oboru Computer Science a praxi z technické podpory velkého operátora. Pracuji sám, takže mluvíte pořád s tím člověkem, který zakázku opravdu dělá — a slyšíte srozumitelnou řeč místo hromady odborných výrazů."
+  },
+  "reviews": {
+    "h1": "Recenze klientů",
+    "lead": "Každá recenze projde kontrolou, než se zveřejní — tak se sem nedostane spam.",
+    "empty": "Zatím tu není žádná recenze. Nechcete být první?",
+    "ratingOf": "z 5",
+    "average": "Průměrné hodnocení",
+    "count": "{count, plural, one {# recenze} few {# recenze} other {# recenzí}}",
+    "formTitle": "Napsat recenzi",
+    "formLead": "Recenze se objeví po kontrole, obvykle během několika hodin.",
+    "name": "Jak se jmenujete",
+    "namePh": "Jméno, případně jméno a první písmeno příjmení",
+    "rating": "Hodnocení",
+    "service": "Služba",
+    "serviceAny": "Neuvádět",
+    "text": "Recenze",
+    "textPh": "Co jsme řešili, jak to proběhlo, co se povedlo nebo nepovedlo",
+    "photos": "Fotky (nepovinné)",
+    "submit": "Odeslat recenzi",
+    "sending": "Odesílám…",
+    "ok": "Děkuji! Recenze šla ke kontrole a zveřejní se po schválení.",
+    "writtenIn": "Recenze v češtině"
+  },
+  "lead": {
+    "title": "Poptat práci",
+    "name": "Jak se jmenujete",
+    "namePh": "Jméno",
+    "contact": "Telefon, Telegram nebo WhatsApp",
+    "contactPh": "+420 … nebo @username",
+    "contactHint": "Stačí jeden způsob spojení — jak je vám milejší.",
+    "service": "Typ zakázky",
+    "serviceAny": "Zatím nevím",
+    "message": "Co se stalo",
+    "messagePh": "Popište problém vlastními slovy. Model zařízení a text chyby pomůžou odpovědět přesněji.",
+    "photos": "Fotky (nepovinné, max. 3)",
+    "photosHint": "Fotka chybové hlášky nebo samotného zařízení odhad zrychlí.",
+    "consent": "Souhlasím se zpracováním osobních údajů",
+    "consentLink": "Jak s nimi nakládám",
+    "submit": "Odeslat poptávku",
+    "sending": "Odesílám…",
+    "okTitle": "Poptávka odeslána",
+    "okText": "Děkuji! Ozvu se na kontakt, který jste nechali. Obvykle odpovídám do jednoho dne.",
+    "again": "Odeslat další"
+  },
+  "contacts": {
+    "h1": "Kontakt",
+    "lead": "Nejrychleji mě zastihnete na Telegramu nebo WhatsAppu. Klidně rovnou přiložte fotku problému nebo text chyby.",
+    "phone": "Telefon",
+    "email": "E-mail",
+    "telegram": "Telegram",
+    "whatsapp": "WhatsApp",
+    "area": "Kde pracuji",
+    "areaValue": "Praha a okolí"
+  },
+  "errors": {
+    "required": "Vyplňte prosím toto pole",
+    "tooShort": "Příliš krátké",
+    "tooLong": "Příliš dlouhé",
+    "consent_required": "Bez souhlasu nelze poptávku odeslat",
+    "rateLimit": "Příliš mnoho odeslání za sebou. Zkuste to prosím za pár minut.",
+    "captcha": "Kontrola neproběhla. Načtěte stránku znovu a zkuste to prosím ještě jednou.",
+    "generic": "Odeslání se nepovedlo. Zkuste to prosím znovu, nebo mi napište na Telegram.",
+    "notFound": "Stránka nenalezena",
+    "notFoundText": "Taková stránka neexistuje. Odkaz může být zastaralý.",
+    "backHome": "Na úvodní stránku"
+  },
+  "privacy": {
+    "h1": "Zásady ochrany osobních údajů",
+    "updated": "Aktualizováno: září 2026",
+    "intro": "Tento web sbírá osobní údaje jen kvůli jedné věci: aby bylo možné odpovědět na vaši poptávku nebo zveřejnit vaši recenzi. Nic dalšího se s nimi neděje.",
+    "s1": "Kdo údaje zpracovává",
+    "s1text": "Soukromá osoba poskytující IT služby v Praze. Zastihnete ji na adrese nazukvv@gmail.com.",
+    "s2": "Jaké údaje a proč",
+    "s2text": "Z poptávkového formuláře: jméno, kontakt (telefon, Telegram nebo WhatsApp), popis zakázky a přiložené fotky — abych se vám mohl ozvat a práci ocenit. Z formuláře recenze: jméno, hodnocení, text a fotky — aby šla recenze po kontrole zveřejnit. Technické údaje: IP adresa se krátce ukládá kvůli ochraně formulářů před spamem.",
+    "s3": "Právní základ",
+    "s3text": "Váš souhlas, který dáváte zaškrtnutím políčka při odeslání formuláře. Kdykoli jej můžete odvolat e-mailem na adresu výše.",
+    "s4": "Jak dlouho údaje uchováváme",
+    "s4text": "Poptávky: až tři roky od prvního kontaktu. Zveřejněné recenze: dokud nepožádáte o jejich odstranění. Zamítnuté recenze a počítadla ochrany proti spamu se mažou do jednoho měsíce.",
+    "s5": "Komu je předáváme",
+    "s5text": "Nikomu kromě technických dodavatelů, bez kterých web nefunguje: hosting Render, odesílání e-mailů Resend, ochrana formulářů Cloudflare Turnstile a analytika návštěvnosti. Údaje se neprodávají a nepoužívají k reklamě.",
+    "s6": "Vaše práva",
+    "s6text": "Můžete si vyžádat kopii svých údajů, jejich opravu nebo výmaz a můžete odvolat souhlas. Napište na nazukvv@gmail.com a odpovím do jednoho měsíce.",
+    "s7": "Cookies",
+    "s7text": "Web používá technické cookies nutné pro jeho provoz a pro přihlášení do administrace. Reklamní cookies zde nejsou."
+  },
+  "common": {
+    "loading": "Načítám…",
+    "close": "Zavřít",
+    "optional": "nepovinné",
+    "photoAlt": "Fotka přiložená ke zprávě"
+  },
+  "footer": {
+    "ico": "IČO",
+    "rights": "Všechna práva vyhrazena"
+  },
+  "portfolio": {
+    "h1": "Hotové zakázky",
+    "lead": "Pár ukázek z praxe: co bylo potřeba, co jsem udělal a jak to dopadlo.",
+    "empty": "Reference sem brzy přibudou.",
+    "liveSite": "Zobrazit web",
+    "photos": "{count, plural, one {# fotka} few {# fotky} other {# fotek}}",
+    "open": "Podrobnosti",
+    "back": "Na všechny reference",
+    "notFound": "Taková zakázka neexistuje"
+  }
+}

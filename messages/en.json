@@ -1,0 +1,210 @@
+{
+  "meta": {
+    "home": {
+      "title": "Computer repair, Wi-Fi and networks in Prague — MakeFixIt",
+      "description": "Independent IT technician in Prague: computer repair and custom builds, Wi-Fi and local network setup, websites and CRM. Free estimate from a photo or a description."
+    },
+    "services": {
+      "title": "Services and pricing — MakeFixIt, Prague",
+      "description": "Pricing for computer repair, network setup and web development in Prague. Every figure is a starting point; the final number is agreed before the work."
+    },
+    "reviews": {
+      "title": "Client reviews — MakeFixIt, Prague",
+      "description": "What clients say about computer repair, network setup and development. Reviews are published after a check."
+    },
+    "about": {
+      "title": "How I work — MakeFixIt, Prague",
+      "description": "Diagnosis instead of guesswork, price agreed up front, work under warranty. Four steps from request to final check."
+    },
+    "contacts": {
+      "title": "Contact — MakeFixIt, Prague",
+      "description": "Telegram, WhatsApp, phone and email. Describe the job and I will estimate it for free."
+    },
+    "privacy": {
+      "title": "Privacy policy — MakeFixIt",
+      "description": "How personal data submitted through the site forms is handled."
+    },
+    "portfolio": {
+      "title": "Work and case studies — MakeFixIt, Prague",
+      "description": "Examples of completed jobs: PC builds and repairs, network installations, websites and CRM. Photos, descriptions and links to live sites."
+    }
+  },
+  "nav": {
+    "home": "Home",
+    "services": "Services",
+    "reviews": "Reviews",
+    "about": "How I work",
+    "contacts": "Contact",
+    "cta": "Request a quote",
+    "menu": "Menu",
+    "brand": "MakeFixIt",
+    "brandSub": "IT technician · Prague",
+    "portfolio": "Work",
+    "theme": {
+      "label": "Colour theme",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "Match system"
+    }
+  },
+  "home": {
+    "kicker": "Prague · on-site, home or office",
+    "h1": "I diagnose the real problem instead of guessing",
+    "lead": "Computer repair and custom builds, Wi-Fi and local networks, websites and CRM. Tell me what happened — the estimate is free, from a description or a photo.",
+    "ctaPrimary": "Request a quote",
+    "ctaSecondary": "See pricing",
+    "trust": {
+      "diagnosis": "Diagnosis first",
+      "diagnosisText": "I tell you what is wrong before anything gets replaced",
+      "price": "Price agreed up front",
+      "priceText": "We settle the number before the work, and it does not grow",
+      "warranty": "Work under warranty",
+      "warrantyText": "If something is off after the repair, I come back"
+    },
+    "servicesTitle": "What I help with",
+    "servicesLead": "Three areas of work. The full price list has its own page.",
+    "servicesAll": "All services and pricing",
+    "reviewsTitle": "Client reviews",
+    "reviewsAll": "All reviews",
+    "reviewsEmpty": "Client reviews will appear here.",
+    "leadTitle": "Describe your job",
+    "leadLead": "I will reply with a price range. It commits you to nothing.",
+    "portfolioTitle": "Latest work",
+    "portfolioAll": "All work"
+  },
+  "services": {
+    "h1": "Services and pricing",
+    "lead": "Every figure is a starting point. The total depends on scope and complexity, and we agree on it before the work begins.",
+    "empty": "The price list is not filled in yet.",
+    "from": "from",
+    "perHour": "/hr",
+    "currency": "Kč",
+    "ctaTitle": "Your job not on the list?",
+    "ctaLead": "Describe it in your own words — chances are I take it too."
+  },
+  "categories": {
+    "PC": "Computers",
+    "NETWORK": "Networks and internet",
+    "WEB": "Web development and CRM"
+  },
+  "about": {
+    "h1": "How the work goes",
+    "lead": "Four steps from your first message to the final check.",
+    "steps": {
+      "s1": "Get in touch",
+      "s1text": "Describe the problem in your own words and attach a photo if you have one. That is enough to start.",
+      "s2": "Free estimate",
+      "s2text": "I tell you the likely cause, the price and the timeline. Before the work, not after.",
+      "s3": "The work",
+      "s3text": "I come to you or fix it remotely. We pick a time that suits you, evenings and weekends included.",
+      "s4": "Check and warranty",
+      "s4text": "We test the result together and I show you what changed. The work carries a warranty."
+    },
+    "whoTitle": "Who I am",
+    "whoText": "I'm Nazarii, an independent IT technician in Prague. I hold a BSc in Computer Science and worked in technical support at a major telecom operator. I work alone, so the person you talk to is the person doing the job — and you get plain language instead of a pile of jargon."
+  },
+  "reviews": {
+    "h1": "Client reviews",
+    "lead": "Every review is checked before it goes live — that is how spam stays out.",
+    "empty": "No reviews yet. Care to be the first?",
+    "ratingOf": "out of 5",
+    "average": "Average rating",
+    "count": "{count, plural, one {# review} other {# reviews}}",
+    "formTitle": "Leave a review",
+    "formLead": "Your review appears after a check, usually within a few hours.",
+    "name": "Your name",
+    "namePh": "First name, or first name and an initial",
+    "rating": "Rating",
+    "service": "Service",
+    "serviceAny": "Not specified",
+    "text": "Your review",
+    "textPh": "What the job was, how it went, what you liked or did not",
+    "photos": "Photos (optional)",
+    "submit": "Send review",
+    "sending": "Sending…",
+    "ok": "Thank you! Your review has been sent for checking and will appear once approved.",
+    "writtenIn": "Written in English"
+  },
+  "lead": {
+    "title": "Request a quote",
+    "name": "Your name",
+    "namePh": "Name",
+    "contact": "Phone, Telegram or WhatsApp",
+    "contactPh": "+420 … or @username",
+    "contactHint": "One way to reach you is enough — whichever suits you.",
+    "service": "Type of work",
+    "serviceAny": "Not sure yet",
+    "message": "What happened",
+    "messagePh": "Describe the problem in your own words. The device model and the error text help me answer more precisely.",
+    "photos": "Photos (optional, up to 3)",
+    "photosHint": "A photo of the error screen or the device itself speeds up the estimate.",
+    "consent": "I agree to the processing of my personal data",
+    "consentLink": "How I handle it",
+    "submit": "Send request",
+    "sending": "Sending…",
+    "okTitle": "Request sent",
+    "okText": "Thank you! I will get back to you using the contact you left. I usually reply within a day.",
+    "again": "Send another one"
+  },
+  "contacts": {
+    "h1": "Contact",
+    "lead": "Telegram and WhatsApp are the fastest way to reach me. Feel free to attach a photo of the problem or the error text.",
+    "phone": "Phone",
+    "email": "Email",
+    "telegram": "Telegram",
+    "whatsapp": "WhatsApp",
+    "area": "Service area",
+    "areaValue": "Prague and the surrounding districts"
+  },
+  "errors": {
+    "required": "Please fill this in",
+    "tooShort": "Too short",
+    "tooLong": "Too long",
+    "consent_required": "The request cannot be sent without your consent",
+    "rateLimit": "Too many submissions in a row. Please try again in a few minutes.",
+    "captcha": "The check did not pass. Reload the page and try again.",
+    "generic": "That did not go through. Please try again, or message me on Telegram.",
+    "notFound": "Page not found",
+    "notFoundText": "There is no such page. The link may be out of date.",
+    "backHome": "Go to the homepage"
+  },
+  "privacy": {
+    "h1": "Privacy policy",
+    "updated": "Updated: September 2026",
+    "intro": "This site collects personal data for one purpose only: to answer your request or to publish your review. Nothing else happens with it.",
+    "s1": "Who processes the data",
+    "s1text": "A private individual providing IT services in Prague. You can get in touch at nazukvv@gmail.com.",
+    "s2": "What data and why",
+    "s2text": "From the request form: your name, a contact (phone, Telegram or WhatsApp), the description of the job and any photos you attach — so that I can reach you and estimate the work. From the review form: your name, rating, text and photos — so that the review can be published after a check. Technical data: your IP address is stored briefly to protect the forms from spam.",
+    "s3": "Legal basis",
+    "s3text": "Your consent, given by ticking the box when you submit a form. You can withdraw it at any time by writing to the address above.",
+    "s4": "How long it is kept",
+    "s4text": "Requests: up to three years from first contact. Published reviews: until you ask for them to be removed. Rejected reviews and anti-spam counters are deleted within a month.",
+    "s5": "Who else sees it",
+    "s5text": "Nobody, apart from the technical providers the site cannot run without: Render hosting, Resend for email, Cloudflare Turnstile for form protection, and traffic analytics. The data is never sold and never used for advertising.",
+    "s6": "Your rights",
+    "s6text": "You may request a copy of your data, its correction or deletion, and you may withdraw your consent. Write to nazukvv@gmail.com and I will respond within a month.",
+    "s7": "Cookies",
+    "s7text": "The site uses technical cookies required for it to work and for signing in to the admin panel. There are no advertising cookies."
+  },
+  "common": {
+    "loading": "Loading…",
+    "close": "Close",
+    "optional": "optional",
+    "photoAlt": "Photo attached to the message"
+  },
+  "footer": {
+    "ico": "IČO",
+    "rights": "All rights reserved"
+  },
+  "portfolio": {
+    "h1": "Completed work",
+    "lead": "A few examples from practice: what the job was, what I did and how it turned out.",
+    "empty": "Case studies are coming here soon.",
+    "liveSite": "Visit the site",
+    "photos": "{count, plural, one {# photo} other {# photos}}",
+    "open": "See details",
+    "back": "All work",
+    "notFound": "No such case"
+  }
+}
