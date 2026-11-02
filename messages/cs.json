@@ -43,8 +43,7 @@
     "theme": {
       "label": "Motiv vzhledu",
       "light": "Světlý",
-      "dark": "Tmavý",
-      "system": "Podle systému"
+      "dark": "Tmavý"
     }
   },
   "home": {

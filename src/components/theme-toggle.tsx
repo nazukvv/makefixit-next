@@ -3,13 +3,12 @@
 import { useSyncExternalStore } from 'react';
 import { useTheme } from 'next-themes';
 import { useTranslations } from 'next-intl';
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const OPTIONS = [
   { value: 'light', icon: Sun, key: 'light' },
   { value: 'dark', icon: Moon, key: 'dark' },
-  { value: 'system', icon: Monitor, key: 'system' },
 ] as const;
 
 /** Размеры совпадают с LocaleSwitcher — элементы в шапке должны быть одной высоты. */
@@ -18,7 +17,10 @@ const ITEM = 'grid size-7 place-items-center rounded-md transition-colors durati
 
 export function ThemeToggle({ className }: { className?: string }) {
   const t = useTranslations('nav.theme');
-  const { theme, setTheme } = useTheme();
+  // resolvedTheme, а не theme: пока посетитель ничего не выбрал, тема берётся
+  // из настроек системы и в theme лежит 'system' — кнопки с таким значением
+  // больше нет, и без этого ни одна из двух не была бы подсвечена.
+  const { resolvedTheme, setTheme } = useTheme();
 
   // До гидратации реальная тема неизвестна: на сервере нет ни localStorage,
   // ни медиазапроса. Рендерим заглушку той же геометрии, чтобы шапка
@@ -45,7 +47,7 @@ export function ThemeToggle({ className }: { className?: string }) {
   return (
     <div className={cn(SHELL, className)} role="group" aria-label={t('label')}>
       {OPTIONS.map(({ value, icon: Icon, key }) => {
-        const active = theme === value;
+        const active = resolvedTheme === value;
         return (
           <button
             key={value}

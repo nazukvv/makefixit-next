@@ -43,8 +43,7 @@
     "theme": {
       "label": "Colour theme",
       "light": "Light",
-      "dark": "Dark",
-      "system": "Match system"
+      "dark": "Dark"
     }
   },
   "home": {
