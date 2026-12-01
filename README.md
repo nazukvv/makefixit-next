@@ -37,7 +37,7 @@ npm run dev
 | `AUTH_SECRET` | да | Подпись cookie-сессий. Сгенерировать: `npx auth secret` |
 | `NEXT_PUBLIC_SITE_URL` | да | Абсолютные ссылки в sitemap, canonical, письмах |
 | `RESEND_API_KEY` | нет | Без неё письма не уходят, а пишутся в лог. Заявка всё равно сохраняется |
-| `NOTIFY_EMAIL` | нет | Куда слать уведомления, по умолчанию nazukvv@gmail.com |
+| `NOTIFY_EMAIL` | нет | Куда слать уведомления, по умолчанию you@example.com |
 | `MAIL_FROM` | нет | Отправитель. Для своего домена — подтвердить его в Resend |
 | `TURNSTILE_SITE_KEY` / `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | нет | Пока пусто — виджет не показывается, проверка пропускается |
 | `TURNSTILE_SECRET_KEY` | нет | Серверная проверка токена |
