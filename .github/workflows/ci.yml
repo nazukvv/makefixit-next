@@ -1,0 +1,95 @@
+# Проверки кода: линтер, типы, тесты, сборка, линтер Dockerfile.
+# Job-ы независимы и идут параллельно: каждый сам делает npm ci из кэша.
+# Это быстрее, чем передавать node_modules артефактом из отдельного install-job.
+#
+# Сторонние actions закреплены по SHA коммита: тег можно переписать
+# (так в 2026 году подменили теги trivy-action), коммит — нет.
+# Комментарий с версией рядом читает Dependabot и обновляет оба значения.
+
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+# Токен по умолчанию — только чтение кода
+permissions:
+  contents: read
+
+# Новый пуш в тот же PR отменяет устаревший прогон
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: 24
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  checks:
+    name: ${{ matrix.task }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [lint, typecheck, test]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      # postinstall выполняет prisma generate — клиент нужен для проверки типов
+      - run: npm ci --no-audit --no-fund
+
+      - run: npm run ${{ matrix.task }}
+
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      # Кэш инкрементальной сборки Next: ключ меняется вместе с исходниками,
+      # restore-keys позволяет начать с ближайшего предыдущего кэша
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'messages/**', 'public/**') }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+
+      - run: npm ci --no-audit --no-fund
+
+      # Сборке не нужна база: страницы с данными рендерятся по запросу
+      - run: npm run build
+
+  hadolint:
+    name: hadolint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Настройки и осознанные исключения — в .hadolint.yaml
+      - uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
+        with:
+          dockerfile: Dockerfile
+          config: .hadolint.yaml

@@ -1,0 +1,228 @@
+# Образ: сборка → smoke-тест → сканирование → публикация в GHCR.
+#
+# Порядок важен: в реестр уходит только образ, который поднялся вместе с
+# Postgres, ответил на /api/health и не содержит критических уязвимостей.
+# Push — только из master и из тегов v*; на pull request образ лишь собирается
+# и проверяется.
+
+name: Docker image
+
+on:
+  push:
+    branches: [master]
+    tags: ["v*"]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+  # Локальный тег для проверок до публикации
+  TEST_IMAGE: makefixit:ci
+  TRIVY_VERSION: v0.69.3
+  # NEXT_PUBLIC_* вшиваются в сборку, поэтому задаются здесь, а не на сервере.
+  # Это публичные значения (видны в HTML), не секреты: они хранятся в
+  # переменных репозитория (Settings → Secrets and variables → Variables).
+  SITE_URL: ${{ vars.SITE_URL || 'https://makefixit.cz' }}
+  TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+  # Публикуемые архитектуры: amd64 для обычных серверов, arm64 для Ampere
+  PLATFORMS: linux/amd64,linux/arm64
+
+jobs:
+  image:
+    name: build, test, scan, push
+    runs-on: ubuntu-latest
+    # arm64 собирается под эмуляцией, это заметно дольше amd64
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write # push в GHCR
+      security-events: write # отчёт Trivy во вкладку Security
+      actions: read # нужно upload-sarif для чтения данных о прогоне
+    env:
+      PUSH: ${{ github.event_name != 'pull_request' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Compute version
+        id: vars
+        run: |
+          short_sha="${GITHUB_SHA::7}"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="$(node -p "require('./package.json').version")-${short_sha}"
+          fi
+          echo "short_sha=${short_sha}" >> "$GITHUB_OUTPUT"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      # Эмуляция arm64 нужна только для публикации: проверки в PR идут на
+      # amd64 и не замедляются
+      - name: Set up QEMU
+        if: env.PUSH == 'true'
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # Теги образа:
+      #   sha-<короткий хэш> — всегда, однозначно указывает на коммит
+      #   latest             — только для master
+      #   1.2.3 и 1.2        — для тегов v1.2.3
+      - name: Image metadata
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=sha,prefix=sha-,format=short
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+
+      # 1. Сборка в локальный docker для проверок. Слои кэшируются в GitHub
+      #    Actions cache (type=gha); mode=max сохраняет и промежуточные стадии.
+      - name: Build image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: runner
+          load: true
+          push: false
+          pull: true
+          tags: ${{ env.TEST_IMAGE }}
+          build-args: |
+            NEXT_PUBLIC_SITE_URL=${{ env.SITE_URL }}
+            NEXT_PUBLIC_TURNSTILE_SITE_KEY=${{ env.TURNSTILE_SITE_KEY }}
+            APP_VERSION=${{ steps.vars.outputs.version }}
+            GIT_COMMIT=${{ steps.vars.outputs.short_sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # 2. Smoke-тест: образ стартует, применяет миграции к чистой базе
+      #    и отвечает на /api/health
+      - name: Smoke test
+        env:
+          DB_PASSWORD: smoke-test-only
+        run: |
+          docker network create smoke
+          docker run -d --name db --network smoke \
+            -e POSTGRES_PASSWORD="$DB_PASSWORD" -e POSTGRES_DB=makefixit \
+            --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 20 \
+            postgres:16-alpine
+
+          for _ in $(seq 1 30); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' db)" = healthy ] && break
+            sleep 2
+          done
+
+          docker run -d --name app --network smoke -p 3000:3000 \
+            -e DATABASE_URL="postgresql://postgres:${DB_PASSWORD}@db:5432/makefixit" \
+            -e AUTH_SECRET="$(openssl rand -base64 32)" \
+            -e AUTH_TRUST_HOST=true \
+            "$TEST_IMAGE"
+
+          status=starting
+          for _ in $(seq 1 45); do
+            status="$(docker inspect -f '{{.State.Health.Status}}' app)"
+            [ "$status" = healthy ] && break
+            [ "$(docker inspect -f '{{.State.Running}}' app)" = false ] && break
+            sleep 2
+          done
+          echo "container health: $status"
+
+          body="$(curl -fsS http://localhost:3000/api/health)"
+          echo "$body"
+          echo "$body" | grep -q '"db":"ok"'
+          echo "$body" | grep -q "\"commit\":\"${{ steps.vars.outputs.short_sha }}\""
+
+          for page in /ru /cs/services /en/portfolio /admin/login; do
+            code="$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000${page}")"
+            echo "${page} -> ${code}"
+            [ "$code" = 200 ]
+          done
+
+      - name: Container logs
+        if: failure()
+        run: docker logs app || true
+
+      # 3. Сканирование. Первый прогон — полный отчёт в SARIF, ничего не роняет.
+      - name: Trivy report (SARIF)
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
+        with:
+          image-ref: ${{ env.TEST_IMAGE }}
+          version: ${{ env.TRIVY_VERSION }}
+          scanners: vuln
+          format: sarif
+          output: trivy-results.sarif
+          severity: CRITICAL,HIGH,MEDIUM
+          ignore-unfixed: true
+          exit-code: "0"
+
+      # Вкладка Security доступна в публичных репозиториях; в приватных нужен
+      # GitHub Advanced Security. Поэтому отчёт ещё и сохраняется артефактом.
+      - name: Upload SARIF to Security tab
+        if: ${{ !cancelled() && !github.event.repository.private }}
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: trivy-results.sarif
+          category: trivy-image
+
+      - name: Upload SARIF artifact
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trivy-sarif
+          path: trivy-results.sarif
+          retention-days: 14
+
+      # Второй прогон — гейт: падаем на CRITICAL, для которых есть исправление.
+      # Без ignore-unfixed пайплайн блокировался бы уязвимостью, которую
+      # невозможно устранить, пока не выйдет патч.
+      - name: Trivy gate (CRITICAL)
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
+        with:
+          image-ref: ${{ env.TEST_IMAGE }}
+          version: ${{ env.TRIVY_VERSION }}
+          scanners: vuln
+          format: table
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      # 4. Публикация. amd64 целиком берётся из кэша, arm64 собирается под
+      #    эмуляцией. Trivy проверял amd64: пакеты в обоих вариантах те же,
+      #    отличаются только нативные бинарники.
+      - name: Log in to GHCR
+        if: env.PUSH == 'true'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push image
+        if: env.PUSH == 'true'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: runner
+          platforms: ${{ env.PLATFORMS }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            NEXT_PUBLIC_SITE_URL=${{ env.SITE_URL }}
+            NEXT_PUBLIC_TURNSTILE_SITE_KEY=${{ env.TURNSTILE_SITE_KEY }}
+            APP_VERSION=${{ steps.vars.outputs.version }}
+            GIT_COMMIT=${{ steps.vars.outputs.short_sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
