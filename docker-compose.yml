@@ -1,0 +1,63 @@
+# Локальный запуск продакшен-образа вместе с базой:
+#   cp .env.docker.example .env.docker   # и задать AUTH_SECRET
+#   docker compose up --build
+# Сайт — http://localhost:3000, данные базы и фото живут в именованных томах.
+#
+# Разовые задачи — сервис tools (в обычный `up` не входит):
+#   docker compose run --rm tools npm run db:seed
+#   docker compose run --rm -e ADMIN_EMAIL -e ADMIN_PASSWORD tools npm run admin:create
+
+name: makefixit
+
+services:
+  db:
+    # Та же мажорная версия, что на продакшене (alwaysdata — PostgreSQL 16)
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: .env.docker
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    # Порт базы наружу не публикуется: приложение ходит к ней по сети compose.
+    # Для psql с хоста: docker compose exec db psql -U makefixit makefixit
+
+  app:
+    build:
+      context: .
+      target: runner
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY:-}
+        APP_VERSION: ${APP_VERSION:-local}
+        GIT_COMMIT: ${GIT_COMMIT:-local}
+    image: makefixit:local
+    restart: unless-stopped
+    env_file: .env.docker
+    ports:
+      - "3000:3000"
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        # Ждём не просто запуска контейнера, а готовности Postgres принимать
+        # подключения — иначе миграции в entrypoint упадут на старте
+        condition: service_healthy
+
+  tools:
+    build:
+      context: .
+      target: tools
+    image: makefixit:tools
+    profiles: ["tools"]
+    env_file: .env.docker
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  uploads:
