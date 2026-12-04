@@ -1,0 +1,58 @@
+# Еженедельные обновления зависимостей. Мелкие (minor/patch) собираются в один
+# PR на экосистему, мажорные приходят отдельно — их нужно читать.
+version: 2
+
+updates:
+  # Приложение и CLI миграций внутри образа. Если prisma обновится только
+  # в одном из каталогов, сборка образа упадёт на проверке совпадения версий.
+  - package-ecosystem: npm
+    directories:
+      - "/"
+      - "/docker/migrate"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "chore(deps)"
+
+  # Версии actions закреплены по SHA; Dependabot обновляет и SHA, и комментарий
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci(deps)"
+
+  # Базовый образ в Dockerfile
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    ignore:
+      # Только LTS-линия Node: переход на следующую LTS — осознанное решение
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: "build(deps)"
+
+  # Образ Postgres в docker-compose.yml
+  - package-ecosystem: docker-compose
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    ignore:
+      # Мажорная версия должна совпадать с продакшеном (PostgreSQL 16)
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: "build(deps)"
