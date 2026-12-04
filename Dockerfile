@@ -52,15 +52,17 @@ RUN npm run build
 # ---------- migrator ----------
 FROM base AS migrator
 WORKDIR /migrate
-COPY package-lock.json ./
-# Ставим ровно те версии prisma и dotenv, что записаны в lock-файле:
-# так CLI миграций не разъезжается с клиентом приложения.
+# У CLI миграций свой lock-файл: установка детерминирована, а Dependabot и
+# сканер видят его зависимости. Версия prisma обязана совпадать с приложением —
+# иначе CLI и клиент разъедутся, поэтому сборка проверяет это и падает.
+COPY docker/migrate/package.json docker/migrate/package-lock.json ./
+COPY package-lock.json /tmp/app-lock.json
 RUN --mount=type=cache,target=/root/.npm \
-    PRISMA_V=$(node -p "require('./package-lock.json').packages['node_modules/prisma'].version") && \
-    DOTENV_V=$(node -p "require('./package-lock.json').packages['node_modules/dotenv'].version") && \
-    npm init -y >/dev/null && \
-    npm install --no-audit --no-fund --omit=dev "prisma@${PRISMA_V}" "dotenv@${DOTENV_V}" && \
-    rm package-lock.json package.json && \
+    npm ci --no-audit --no-fund --omit=dev && \
+    node -e "const app=require('/tmp/app-lock.json').packages['node_modules/prisma'].version, \
+                   cli=require('./node_modules/prisma/package.json').version; \
+             if (app!==cli) { console.error('prisma mismatch: app '+app+', migrate '+cli+'. Update docker/migrate.'); process.exit(1) }" && \
+    rm /tmp/app-lock.json package.json package-lock.json && \
     # CLI тянет Studio и встроенный Postgres для `prisma dev`. Для migrate deploy
     # не нужны: встроенная база, React для Studio и WASM для других СУБД.
     # Studio-core, effect и fast-check CLI грузит при старте — их оставляем.
@@ -91,7 +93,9 @@ ENV NODE_ENV=production \
 # npm и corepack в рантайме не нужны. Места это не освобождает (файлы остаются
 # в базовом слое), но сканер смотрит на итоговую файловую систему — и не видит
 # CVE из их зависимостей, а атакующий не получает пакетный менеджер.
-RUN apk add --no-cache tini && \
+# apk upgrade подтягивает исправления ОС, вышедшие после сборки базового образа.
+RUN apk upgrade --no-cache && \
+    apk add --no-cache tini && \
     rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
            /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 

@@ -1,0 +1,9 @@
+{
+  "name": "makefixit-migrate",
+  "private": true,
+  "description": "Prisma CLI for running migrations inside the production image. The prisma version must match the app's package-lock.json; the Docker build checks it.",
+  "dependencies": {
+    "dotenv": "17.4.2",
+    "prisma": "7.10.0"
+  }
+}
