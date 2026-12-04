@@ -64,9 +64,10 @@ RUN --mount=type=cache,target=/root/.npm \
     # CLI тянет Studio и встроенный Postgres для `prisma dev`. Для migrate deploy
     # не нужны: встроенная база, React для Studio и WASM для других СУБД.
     # Studio-core, effect и fast-check CLI грузит при старте — их оставляем.
-    cd node_modules && \
-    rm -rf @electric-sql react react-dom @visx elkjs @prisma/streams-local mysql2 && \
-    find prisma/build \( -name '*cockroachdb*' -o -name '*mysql*' -o -name '*sqlite*' -o -name '*sqlserver*' \) -delete
+    rm -rf node_modules/@electric-sql node_modules/react node_modules/react-dom \
+           node_modules/@visx node_modules/elkjs node_modules/@prisma/streams-local \
+           node_modules/mysql2 && \
+    find node_modules/prisma/build \( -name '*cockroachdb*' -o -name '*mysql*' -o -name '*sqlite*' -o -name '*sqlserver*' \) -delete
 COPY prisma7.config.ts ./
 COPY prisma/schema.prisma ./prisma/schema.prisma
 COPY prisma/migrations ./prisma/migrations
@@ -117,12 +118,14 @@ LABEL org.opencontainers.image.title="makefixit" \
       org.opencontainers.image.version="${APP_VERSION}" \
       org.opencontainers.image.revision="${GIT_COMMIT}"
 
-USER node
+# Числовой uid, а не имя: Kubernetes с runAsNonRoot проверяет именно число
+USER 1000:1000
 EXPOSE 3000
 
-# start-period даёт время на миграции при первом старте
+# start-period даёт время на миграции при первом старте.
+# wget сам возвращает ненулевой код при ошибке или ответе 5xx.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
-    CMD wget -q -O /dev/null http://127.0.0.1:3000/api/health || exit 1
+    CMD ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
 
 ENTRYPOINT ["/sbin/tini", "--", "docker-entrypoint"]
 CMD ["node", "server.js"]
