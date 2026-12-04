@@ -1,0 +1,76 @@
+# Продакшен на одном сервере: Caddy (HTTPS) → приложение → PostgreSQL.
+#
+# Отличия от docker-compose.yml в корне (локальная разработка):
+#   - образ не собирается на сервере, а скачивается из GHCR по тегу;
+#   - наружу опубликован только Caddy (80/443). Опубликованные порты Docker
+#     обходят правила iptables в цепочке INPUT, поэтому у базы и приложения
+#     портов на хосте нет вовсе;
+#   - две сети: Caddy видит только приложение, база видна только приложению;
+#   - лимиты памяти: на этом же сервере живут другие сервисы.
+#
+# Запуск: см. deploy/README.md
+
+name: makefixit
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-makefixit}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?задайте POSTGRES_PASSWORD в .env}
+      POSTGRES_DB: ${POSTGRES_DB:-makefixit}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    mem_limit: 512m
+    networks: [backend]
+
+  app:
+    image: ${APP_IMAGE:-ghcr.io/nazukvv/makefixit-next}:${APP_TAG:?задайте APP_TAG в .env, например sha-1a2b3c4}
+    restart: unless-stopped
+    env_file: app.env
+    environment:
+      # Пароль генерируется через openssl rand -hex, поэтому его можно
+      # подставлять в URL без экранирования
+      DATABASE_URL: postgresql://${POSTGRES_USER:-makefixit}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-makefixit}
+      AUTH_TRUST_HOST: "true"
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 768m
+    networks: [backend, web]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?задайте SITE_DOMAIN в .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data # сертификаты: без тома Caddy выпускал бы их заново при каждом пересоздании
+      - caddy_config:/config
+    depends_on:
+      - app
+    mem_limit: 128m
+    networks: [web]
+
+networks:
+  backend:
+  web:
+
+volumes:
+  pgdata:
+  uploads:
+  caddy_data:
+  caddy_config:

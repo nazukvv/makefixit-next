@@ -1,0 +1,21 @@
+# Caddy сам выпускает и продлевает сертификаты Let's Encrypt для всех адресов
+# ниже, как только DNS домена указывает на этот сервер.
+#
+# X-Forwarded-For: Caddy не доверяет такому заголовку от клиента и ставит
+# реальный адрес сам, поэтому rate limit в приложении нельзя обойти,
+# подделав заголовок.
+
+{$SITE_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:3000
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+}
+
+# Один канонический адрес: www перенаправляется на голый домен
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}
