@@ -180,7 +180,7 @@ flowchart LR
         b[docker build<br/>кэш type=gha] --> smoke[smoke-тест<br/>app + postgres:16<br/>/api/health]
         smoke --> trivy[Trivy<br/>SARIF + гейт CRITICAL]
         trivy --> push{master<br/>или тег v*?}
-        push -- да --> ghcr[(ghcr.io<br/>sha-, latest, semver)]
+        push -- да --> ghcr[(ghcr.io<br/>amd64 + arm64<br/>sha-, latest, semver)]
         push -- PR --> stop[без push]
     end
 
@@ -189,8 +189,15 @@ flowchart LR
 ```
 
 - **ci.yml** — линтер, типы, тесты (`node:test` через `tsx`), сборка Next и hadolint. Job-ы идут параллельно, каждый ставит зависимости из npm-кэша.
-- **docker.yml** — образ собирается, поднимается рядом с Postgres на чистой базе, сканируется Trivy и только после этого публикуется в GHCR. Теги: `sha-<коммит>` всегда, `latest` для `master`, `1.2.3` и `1.2` для тега `v1.2.3`.
+- **docker.yml** — образ собирается, поднимается рядом с Postgres на чистой базе, сканируется Trivy и только после этого публикуется в GHCR для `linux/amd64` и `linux/arm64` (arm64 — под эмуляцией QEMU, только при публикации). Теги: `sha-<коммит>` всегда, `latest` для `master`, `1.2.3` и `1.2` для тега `v1.2.3`.
+- Публичные значения, которые вшиваются в сборку (`NEXT_PUBLIC_SITE_URL`, ключ сайта Turnstile), берутся из переменных репозитория `SITE_URL` и `TURNSTILE_SITE_KEY`.
 - Сторонние actions закреплены по SHA коммита, токен получает минимальные права, Dependabot раз в неделю обновляет npm, actions и Docker-образы.
+
+---
+
+## Продакшен
+
+makefixit.cz работает на собственном VPS (Oracle Cloud, Ampere A1 / arm64) в Docker Compose: Caddy с автоматическим HTTPS → приложение → PostgreSQL 16, образ скачивается из GHCR по тегу `sha-<коммит>`, ночные бэкапы базы и загрузок. Настройка сервера, обновление, откат и восстановление — в [deploy/README.md](deploy/README.md).
 
 ---
 
@@ -215,6 +222,7 @@ src/app/actions.ts          серверные экшены форм
 src/app/api/health/         healthcheck для Docker и CI
 Dockerfile                  образ (multi-stage), docker/ — entrypoint и CLI миграций
 docker-compose.yml          локальный запуск образа с Postgres
+deploy/                     продакшен: compose с Caddy, бэкапы, работа с базой по SSH
 .github/                    CI, сборка образа, Dependabot
 ```
 
