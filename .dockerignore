@@ -1,0 +1,51 @@
+# Контекст сборки — только то, что нужно для `npm ci` и `next build`.
+# Всё лишнее здесь замедляет сборку и рискует попасть в слои образа.
+
+# Зависимости и результаты сборки: в образе ставятся и собираются заново
+node_modules
+.next
+out
+build
+coverage
+*.tsbuildinfo
+next-env.d.ts
+src/generated
+
+# Секреты. Ни один .env не должен оказаться в контексте сборки
+.env
+.env.*
+!.env.example
+!.env.docker.example
+*.pem
+
+# VCS, CI и редакторы
+.git
+.gitignore
+.github
+.vscode
+.idea
+.claude
+.agents
+.windsurf
+skills-lock.json
+
+# Docker-файлы сами себе не нужны
+Dockerfile
+.dockerignore
+docker-compose*.yml
+compose*.yml
+
+# Пользовательские загрузки и локальные артефакты
+uploads
+bundle.tar.gz
+upwork
+Claude outputs
+scripts/_*
+
+# Логи
+*.log
+npm-debug.log*
+
+# Документация
+*.md
+!README.md
